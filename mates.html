@@ -101,6 +101,23 @@ body.calc-body::before {
     z-index:2001;
 }
 
+/* Botón para limpiar los colores Holi del fondo */
+.clear-holi-btn{
+    position:fixed;
+    right:20px;
+    bottom:20px;
+    background:#ff6b6b;
+    color:#fff;
+    padding:10px 14px;
+    border:none;
+    border-radius:10px;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow:0 6px 18px rgba(0,0,0,0.15);
+    z-index:1002;
+}
+.clear-holi-btn:hover{ transform:translateY(-3px); }
+
 .help-content{
     background:#fff;
     width:100%;
@@ -276,6 +293,9 @@ button:hover{
 
 <!-- Botón de ayuda -->
 <button class="help-btn" onclick="openHelp()">Ayuda</button>
+
+<!-- Botón para limpiar las manchas Holi -->
+<button class="clear-holi-btn" onclick="clearHoli()">Limpiar colores</button>
 
 <!-- Ventana de ayuda -->
 <div class="help-modal" id="helpModal">
@@ -624,11 +644,13 @@ document.addEventListener('click', function(e) {
     // Permitir clics en botones y la tarjeta (calculadora)
     const card = document.querySelector('.card');
     const helpBtn = document.querySelector('.help-btn');
+    const clearBtn = document.querySelector('.clear-holi-btn');
     const menuBtn = document.querySelector('.menu-btn');
     
     // Si el clic es en la calculadora, botón de ayuda o menú, permitir su función
     if ((card && card.contains(e.target)) || 
         (helpBtn && helpBtn.contains(e.target)) ||
+        (clearBtn && clearBtn.contains(e.target)) ||
         (menuBtn && menuBtn.contains(e.target))) {
         return; // Dejar que el clic propague normalmente
     }
@@ -641,6 +663,18 @@ function createHoliEffect(x, y) {
     for (let i = 0; i < 50; i++) {
         particles.push(new HoliParticle(x, y));
     }
+}
+
+// Limpia el canvas permanente donde se quedan las manchas y vacía las partículas
+function clearHoli() {
+    if (typeof ctxPermanent !== 'undefined' && holiCanvasPermanent) {
+        ctxPermanent.clearRect(0, 0, holiCanvasPermanent.width, holiCanvasPermanent.height);
+    }
+    if (typeof ctxTemp !== 'undefined' && holiCanvasTemp) {
+        ctxTemp.clearRect(0, 0, holiCanvasTemp.width, holiCanvasTemp.height);
+    }
+    // Vaciar array de partículas en movimiento
+    if (Array.isArray(particles)) particles.length = 0;
 }
 </script>
 
