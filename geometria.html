@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Geometría</title>
+<style>
+body {
+    margin: 0;
+    font-family: "Poppins", Arial, sans-serif;
+    background: linear-gradient(135deg, #4f46e5, #3b82f6);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    background: rgba(0,0,0,0.2);
+    padding: 30px 40px;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    width: 95%;
+    max-width: 600px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+.muted {
+    text-align: center;
+    font-size: 0.9rem;
+    color: #ddd;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 12px;
+}
+
+.form-group label {
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.form-group input {
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    font-size: 1rem;
+}
+
+select {
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    font-size: 1rem;
+    margin-bottom: 15px;
+}
+
+.buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.btn {
+    flex: 1;
+    margin: 0 5px;
+    padding: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s;
+    color: #fff;
+    text-align: center;
+}
+
+.btn:hover {
+    transform: scale(1.05);
+}
+
+.btn.blue { background: #3b82f6; }
+.btn.green { background: #22c55e; }
+.btn.yellow { background: #facc15; color:#000; }
+
+.result {
+    margin-top: 25px;
+    padding: 15px;
+    border-radius: 12px;
+    background: rgba(59,130,246,0.2);
+    text-align: center;
+    display: none;
+}
+
+.result .value {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.result .category {
+    font-size: 1.2rem;
+    margin-top: 5px;
+}
+
+.menu-btn {
+    display: block;
+    margin: 30px auto 0 auto;
+    width: 200px;
+    background: #facc15;
+    color: #000;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 600;
+    text-align: center;
+    transition: transform 0.2s;
+}
+
+.menu-btn:hover {
+    transform: scale(1.05);
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Calculadora de Geometría</h1>
+    <div class="muted">Calcula perímetro y área de diversas figuras.</div>
+
+    <div class="form-group">
+        <label for="shape">Selecciona una figura:</label>
+        <select id="shape" onchange="updateForm()">
+            <option value="">-- Selecciona --</option>
+            <option value="circle">Círculo</option>
+            <option value="square">Cuadrado</option>
+            <option value="rectangle">Rectángulo</option>
+            <option value="triangle">Triángulo</option>
+            <option value="pentagon">Pentágono</option>
+            <option value="hexagon">Hexágono</option>
+            <option value="ellipse">Elipse</option>
+            <option value="rhombus">Rombo</option>
+            <option value="trapezoid">Trapecio</option>
+        </select>
+    </div>
+
+    <div id="inputs"></div>
+
+    <div class="buttons">
+        <button class="btn blue" onclick="calculateGeometry()">Calcular</button>
+        <button class="btn green" onclick="clearGeometry()">Limpiar</button>
+    </div>
+
+    <div class="result" id="result">
+        <div class="value" id="perimeter"></div>
+        <div class="value" id="area"></div>
+    </div>
+
+    <a href="index.html" class="menu-btn">Volver al menú</a>
+</div>
+
+<script>
+// Función para parsear números aceptando comas y puntos
+function parseNumber(value) {
+    if (!value) return NaN;
+    return parseFloat(value.toString().replace(',', '.'));
+}
+
+function updateForm() {
+    const shape = document.getElementById('shape').value;
+    const inputsDiv = document.getElementById('inputs');
+    inputsDiv.innerHTML = '';
+
+    if (shape === 'circle') {
+        inputsDiv.innerHTML = '<div class="form-group"><label>Radio:</label><input type="number" id="circleRadius" placeholder="Ej: 5" step="0.1" min="0"></div>';
+    } else if (shape === 'square') {
+        inputsDiv.innerHTML = '<div class="form-group"><label>Lado:</label><input type="number" id="squareSide" placeholder="Ej: 5" step="0.1" min="0"></div>';
+    } else if (shape === 'rectangle') {
+        inputsDiv.innerHTML = '<div class="form-group"><label>Ancho:</label><input type="number" id="rectWidth" placeholder="Ej: 5" step="0.1" min="0"></div>' +
+                              '<div class="form-group"><label>Alto:</label><input type="number" id="rectHeight" placeholder="Ej: 3" step="0.1" min="0"></div>';
+    } else if (shape === 'triangle') {
+        inputsDiv.innerHTML = '<div class="form-group"><label>Lado 1:</label><input type="number" id="triSide1" placeholder="Ej: 3" step="0.1" min="0"></div>' +
+                              '<div class="form-group"><label>Lado 2:</label><input type="number" id="triSide2" placeholder="Ej: 4" step="0.1" min="0"></div>' +
+                              '<div class="form-group"><label>Lado 3:</label><input type="number" id="triSide3" placeholder="Ej: 5" step="0.1" min="0"></div>' +
+                              '<div class="form-group"><label>Altura (Opcional si no se conoce):</label><input type="number" id="triHeight" placeholder="Ej: 4" step="0.1" min="0"></div>';
+    } else if (shape === 'pentagon') {
+        inputsDiv.innerHTML = '<div class="form-group"><label>Lado:</label><input type="number" id="pentSide" placeholder="Ej: 5" step="0.1" min="0"></div>' +
+                              '<div class="form-group"><label>Apotema (Opcional):</label><input type="number" id="pentApothem" placeholder="Ej: 3.44" step="0.1" min="0"></div>';
+    } else if (shape === 'hexagon') {
+        inputsDiv.innerHTML = '<div class="form-group"><label>Lado:</label><input type="number" id="hexSide" placeholder="Ej: 5" step="0.1" min="0"></div>' +
+                              '<div class="form-group"><label>Apotema (Opcional):</label><input type="number" id="hexApothem" placeholder="Ej: 4.33" step="0.1" min="0"></div>';
+    } else if (shape === 'ellipse') {
+        inputsDiv.innerHTML = '<div class="form-group"><label>Semieje mayor (a):</label><input type="number" id="ellipseA" placeholder="Ej: 5" step="0.1" min="0"></div>' +
+                              '<div class="form-group"><label>Semieje menor (b):</label><input type="number" id="ellipseB" placeholder="Ej: 3" step="0.1" min="0"></div>';
+    } else if (shape === 'rhombus') {
+        inputsDiv.innerHTML = '<div class="form-group"><label>Diagonal 1:</label><input type="number" id="rhombusDiag1" placeholder="Ej: 6" step="0.1" min="0"></div>' +
+                              '<div class="form-group"><label>Diagonal 2:</label><input type="number" id="rhombusDiag2" placeholder="Ej: 8" step="0.1" min="0"></div>' +
+                              '<div class="form-group"><label>Lado (Opcional, se calcula si no se proporciona):</label><input type="number" id="rhombusSide" placeholder="Ej: 5" step="0.1" min="0"></div>';
+    } else if (shape === 'trapezoid') {
+        inputsDiv.innerHTML = '<div class="form-group"><label>Base mayor:</label><input type="number" id="trapBaseMajor" placeholder="Ej: 10" step="0.1" min="0"></div>' +
+                              '<div class="form-group"><label>Base menor:</label><input type="number" id="trapBaseMinor" placeholder="Ej: 6" step="0.1" min="0"></div>' +
+                              '<div class="form-group"><label>Altura:</label><input type="number" id="trapHeight" placeholder="Ej: 4" step="0.1" min="0"></div>' +
+                              '<div class="form-group"><label>Lado inclinado izquierdo (Opcional):</label><input type="number" id="trapSideLeft" placeholder="Ej: 5" step="0.1" min="0"></div>' +
+                              '<div class="form-group"><label>Lado inclinado derecho (Opcional):</label><input type="number" id="trapSideRight" placeholder="Ej: 5" step="0.1" min="0"></div>';
+    }
+}
+
+function calculateGeometry() {
+    const shape = document.getElementById('shape').value;
+    let perimeter, area;
+
+    if (!shape) {
+        alert("Selecciona una figura");
+        return;
+    }
+
+    if (shape === 'circle') {
+        const r = parseNumber(document.getElementById('circleRadius').value);
+        if (!r || r <= 0) { alert("Ingresa un radio válido"); return; }
+        perimeter = 2 * Math.PI * r;
+        area = Math.PI * r * r;
+    } else if (shape === 'square') {
+        const s = parseNumber(document.getElementById('squareSide').value);
+        if (!s || s <= 0) { alert("Ingresa un lado válido"); return; }
+        perimeter = 4 * s;
+        area = s * s;
+    } else if (shape === 'rectangle') {
+        const w = parseNumber(document.getElementById('rectWidth').value);
+        const h = parseNumber(document.getElementById('rectHeight').value);
+        if (!w || !h || w <= 0 || h <= 0) { alert("Ingresa dimensiones válidas"); return; }
+        perimeter = 2*(w+h);
+        area = w*h;
+    } else if (shape === 'triangle') {
+        const s1 = parseNumber(document.getElementById('triSide1').value);
+        const s2 = parseNumber(document.getElementById('triSide2').value);
+        const s3 = parseNumber(document.getElementById('triSide3').value);
+        let h = parseNumber(document.getElementById('triHeight').value);
+
+        if (!s1 || !s2 || !s3 || s1<=0 || s2<=0 || s3<=0) { alert("Ingresa lados válidos"); return; }
+        perimeter = s1 + s2 + s3;
+
+        if (!h || h<=0) {
+            const sp = perimeter/2;
+            const heron = Math.sqrt(sp*(sp-s1)*(sp-s2)*(sp-s3));
+            h = 2*heron/Math.max(s1,s2,s3);
+            document.getElementById('triHeight').value = h.toFixed(2);
+            area = heron;
+        } else {
+            area = (s1*h)/2;
+        }
+    } else if (shape === 'pentagon') {
+        const s = parseNumber(document.getElementById('pentSide').value);
+        let a = parseNumber(document.getElementById('pentApothem').value);
+        if (!s || s<=0) { alert("Ingresa un lado válido"); return; }
+        perimeter = 5*s;
+        if (!a || a<=0) a = s/(2*Math.tan(Math.PI/5));
+        area = (perimeter*a)/2;
+    } else if (shape === 'hexagon') {
+        const s = parseNumber(document.getElementById('hexSide').value);
+        let a = parseNumber(document.getElementById('hexApothem').value);
+        if (!s || s<=0) { alert("Ingresa un lado válido"); return; }
+        perimeter = 6*s;
+        if (!a || a<=0) a = s/(2*Math.tan(Math.PI/6));
+        area = (perimeter*a)/2;
+    } else if (shape === 'ellipse') {
+        const a = parseNumber(document.getElementById('ellipseA').value);
+        const b = parseNumber(document.getElementById('ellipseB').value);
+        if (!a || !b || a<=0 || b<=0) { alert("Ingresa semiejes válidos"); return; }
+        const h = Math.pow((a-b)/(a+b), 2);
+        perimeter = Math.PI * (a+b) * (1 + (3*h)/(10 + Math.sqrt(4-3*h)));
+        area = Math.PI * a * b;
+    } else if (shape === 'rhombus') {
+        const d1 = parseNumber(document.getElementById('rhombusDiag1').value);
+        const d2 = parseNumber(document.getElementById('rhombusDiag2').value);
+        let s = parseNumber(document.getElementById('rhombusSide').value);
+        if (!d1 || !d2 || d1<=0 || d2<=0) { alert("Ingresa diagonales válidas"); return; }
+        
+        area = (d1 * d2) / 2;
+        if (!s || s<=0) {
+            s = Math.sqrt(Math.pow(d1/2, 2) + Math.pow(d2/2, 2));
+            document.getElementById('rhombusSide').value = s.toFixed(2);
+        }
+        perimeter = 4 * s;
+    } else if (shape === 'trapezoid') {
+        const bMaj = parseNumber(document.getElementById('trapBaseMajor').value);
+        const bMin = parseNumber(document.getElementById('trapBaseMinor').value);
+        const h = parseNumber(document.getElementById('trapHeight').value);
+        let sLeft = parseNumber(document.getElementById('trapSideLeft').value);
+        let sRight = parseNumber(document.getElementById('trapSideRight').value);
+        
+        if (!bMaj || !bMin || !h || bMaj<=0 || bMin<=0 || h<=0) { 
+            alert("Ingresa bases y altura válidas"); return; 
+        }
+        
+        area = ((bMaj + bMin) / 2) * h;
+        
+        if (!sLeft || sLeft<=0) {
+            sLeft = Math.sqrt(h*h + Math.pow((bMaj-bMin)/2, 2));
+            document.getElementById('trapSideLeft').value = sLeft.toFixed(2);
+        }
+        if (!sRight || sRight<=0) {
+            sRight = Math.sqrt(h*h + Math.pow((bMaj-bMin)/2, 2));
+            document.getElementById('trapSideRight').value = sRight.toFixed(2);
+        }
+        perimeter = bMaj + bMin + sLeft + sRight;
+    }
+
+    perimeter = Math.round(perimeter*100)/100;
+    area = Math.round(area*100)/100;
+
+    document.getElementById('perimeter').textContent = `Perímetro: ${perimeter}`;
+    document.getElementById('area').textContent = `Área: ${area}`;
+    document.getElementById('result').style.display = 'block';
+}
+
+function clearGeometry() {
+    document.getElementById('shape').value = '';
+    document.getElementById('inputs').innerHTML = '';
+    document.getElementById('result').style.display = 'none';
+}
+
+// Evento para permitir borrar con backspace en los inputs
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Backspace') {
+        const activeElement = document.activeElement;
+        if (activeElement && activeElement.tagName === 'INPUT' && activeElement.type === 'number') {
+            const currentValue = activeElement.value;
+            if (currentValue.length > 0) {
+                activeElement.value = currentValue.slice(0, -1);
+                e.preventDefault();
+            }
+        }
+    }
+});
+</script>
+
+</body>
+</html>
+
+

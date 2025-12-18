@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Calculadora</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .test { margin: 10px 0; padding: 10px; border: 1px solid #ddd; }
+        .pass { background: #d4edda; color: #155724; }
+        .fail { background: #f8d7da; color: #721c24; }
+        code { background: #f4f4f4; padding: 2px 5px; }
+    </style>
+</head>
+<body>
+<h1>Pruebas de Calculadora</h1>
+<div id="results"></div>
+
+<script>
+// Copiar la función factorial y parseExpression de mates.html
+function factorial(n) {
+    n = Math.floor(n);
+    if (n < 0) throw new Error("Factorial no definido para negativos");
+    if (n === 0 || n === 1) return 1;
+    let result = 1;
+    for (let i = 2; i <= n; i++) result *= i;
+    return result;
+}
+
+function parseExpression(expr){
+    try{
+        let e = expr
+        .replace(/×/g,'*')
+        .replace(/÷/g,'/')
+        .replace(/π/g,'Math.PI')
+        .replace(/e(?![a-zA-Z])/g,'Math.E')
+        .replace(/√/g,'Math.sqrt')
+        .replace(/sin/g,'Math.sin')
+        .replace(/cos/g,'Math.cos')
+        .replace(/tan/g,'Math.tan')
+        .replace(/log/g,'Math.log10')
+        .replace(/ln/g,'Math.log')
+        .replace(/\^/g,'**')
+        .replace(/(\d+)\!/g,'factorial($1)')
+        .replace(/abs\(/g,'Math.abs(')
+        .replace(/\|(.+?)\|/g,'Math.abs($1)');
+
+        const factorialFunc = `
+        function factorial(n) {
+            n = Math.floor(n);
+            if (n < 0) throw new Error("Factorial no definido para negativos");
+            if (n === 0 || n === 1) return 1;
+            let result = 1;
+            for (let i = 2; i <= n; i++) result *= i;
+            return result;
+        }
+        `;
+
+        return Function(factorialFunc + "return "+e)();
+    }catch(err){ 
+        throw new Error("Error en cálculo: " + err.message);
+    }
+}
+
+// Pruebas
+const tests = [
+    { expr: "2+3", expected: 5, name: "Suma básica" },
+    { expr: "10-4", expected: 6, name: "Resta básica" },
+    { expr: "3×4", expected: 12, name: "Multiplicación" },
+    { expr: "12÷3", expected: 4, name: "División" },
+    { expr: "5!", expected: 120, name: "Factorial" },
+    { expr: "2^10", expected: 1024, name: "Potencia" },
+    { expr: "√16", expected: 4, name: "Raíz cuadrada" },
+    { expr: "log(100)", expected: 2, name: "Logaritmo base 10" },
+    { expr: "ln(2.718281828)", expected: 1, name: "Logaritmo natural", tolerance: 0.01 },
+    { expr: "π*2", expected: 6.283185307, name: "Pi", tolerance: 0.001 },
+    { expr: "sin(π/2)", expected: 1, name: "Seno", tolerance: 0.001 },
+    { expr: "cos(0)", expected: 1, name: "Coseno", tolerance: 0.001 },
+    { expr: "(2+3)*4", expected: 20, name: "Paréntesis" },
+];
+
+let resultsDiv = document.getElementById('results');
+let passed = 0, failed = 0;
+
+tests.forEach(test => {
+    try {
+        let result = parseExpression(test.expr);
+        let tolerance = test.tolerance || 0.0001;
+        let match = Math.abs(result - test.expected) < tolerance;
+        
+        if (match) {
+            resultsDiv.innerHTML += `<div class="test pass">✓ ${test.name}: <code>${test.expr}</code> = ${result}</div>`;
+            passed++;
+        } else {
+            resultsDiv.innerHTML += `<div class="test fail">✗ ${test.name}: <code>${test.expr}</code> = ${result} (esperado: ${test.expected})</div>`;
+            failed++;
+        }
+    } catch(e) {
+        resultsDiv.innerHTML += `<div class="test fail">✗ ${test.name}: ERROR - ${e.message}</div>`;
+        failed++;
+    }
+});
+
+resultsDiv.innerHTML += `<hr><h2>Resultado: ${passed} pasadas, ${failed} fallidas</h2>`;
+</script>
+</body>
+</html>
